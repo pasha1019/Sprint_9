@@ -1,0 +1,35 @@
+name: Selenoid Tests Workflow
+on:
+  push:
+    branches:
+      - master
+      - develop
+  pull_request:
+
+jobs:
+  run-selenoid-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Pull selenoid image
+        run: docker pull selenoid/chrome:128.0
+
+      - name: Run tests in docker
+        run: docker compose up --build --exit-code-from test_docker
+
+      - name: Install Allure CLI
+        run: |
+          wget -q https://github.com/allure-framework/allure2/releases/download/2.42.1/allure-2.42.1.tgz
+          tar -zxf allure-2.42.1.tgz
+          sudo ln -s "$PWD/allure-2.42.1/bin/allure" /usr/local/bin/allure
+
+      - name: Generate Allure report
+        run: allure generate allure-results -o allure-report --clean
+
+      - name: Upload Allure report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report

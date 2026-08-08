@@ -1,0 +1,5 @@
+selenium>=4.20
+pytest>=8.0
+allure-pytest>=2.13.2
+faker>=25.0
+requests>=2.32
